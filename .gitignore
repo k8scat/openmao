@@ -1,0 +1,10 @@
+/target/
+/dist/
+/build/
+*.app/
+*.dmg
+*.mao-backup
+*.swp
+.DS_Store
+.openmao-test/
+tmp/

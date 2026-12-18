@@ -1,0 +1,21 @@
+[package]
+name = "openmao-orchestration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+openmao-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tokio.workspace = true
+rusqlite.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+regex.workspace = true
+flate2.workspace = true
+tar.workspace = true
+sha2.workspace = true
+dirs.workspace = true
