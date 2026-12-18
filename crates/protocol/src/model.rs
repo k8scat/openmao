@@ -274,7 +274,14 @@ impl AgentPreset {
             AgentPreset::Gemini => "Gemini".to_string(),
             AgentPreset::Aider => "Aider".to_string(),
             AgentPreset::Shell => "Shell".to_string(),
-            AgentPreset::Custom(cmd) => format!("Custom ({cmd})"),
+            AgentPreset::Custom(cmd) => {
+                let trimmed = cmd.trim();
+                if trimmed.len() <= 22 && !trimmed.contains('\n') && !trimmed.contains(';') {
+                    format!("Custom ({trimmed})")
+                } else {
+                    "Agent Shell".to_string()
+                }
+            }
             AgentPreset::PackAgent(id) => id.clone(),
         }
     }

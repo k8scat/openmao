@@ -16,6 +16,12 @@
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue.svg" />
 </p>
 
+<p align="center">
+  <img src="./docs/assets/openmao-demo.gif" alt="OpenMAO Spatial Multi-Agent Workspace Demo" width="100%" />
+  <br/>
+  <sub>Live Apple Metal capture: Multi-agent PTY &amp; 7-colour Chat · Flow Pipeline Gate · Chrome CDP <code>@e</code> Portal · Command Palette · Semantic Overview · Satin Light Room (<a href="./docs/assets/openmao-demo.mp4">HD 1080p MP4</a>)</sub>
+</p>
+
 ---
 
 **OpenMAO** puts your AI coding agents (`Claude Code`, `Codex`, `OpenCode`, `Grok`, `Antigravity`, `Kimi Code`, `Gemini`, `Aider`, and `Shell`), Markdown notes, deterministic `flow` pipelines, isolated Git worktree layers, and live Browser / Desktop / Mobile portals onto a single GPU-accelerated infinite spatial canvas.
@@ -31,6 +37,16 @@ Instead of juggling a dozen disconnected terminal tabs, you wire agents together
 - **True Git Worktree Layers**: Spin up parallel feature layers (`mao layer create`) backed by real Git worktrees, track live layer progress, and dry-run or fast-forward/merge back into `Main` (`mao layer merge --dry-run`).
 - **Unified `@e` Accessibility Portals + `✂ Grab` Tool**: Drive headless Chrome/Chromium via CDP, macOS desktop windows via `System Events` (with 10s visual agent pointer overlays), Android devices via `adb`/`uiautomator`, and Xcode iOS Simulators via `simctl` + on-demand UIKit accessibility dylib injection. Drag `✂ Grab` across any portal viewport to crop screenshots and auto-attach matching `@e` element refs into the Prompt Composer.
 - **100% Local & Isolated (`~/.openmao`)**: All Pro-equivalent capabilities (unlimited canvases, layers, flows, routines, `.mao-backup` archives, team packs, mobile QR companion UI, and SSH `mao-server`) are unlocked locally with zero cloud dependency and zero telemetry.
+
+## Visual Tour
+
+| Spatial Multi-Agent Canvas (Satin Dark) | Flow Pipeline & Live Chrome CDP `@e` Portal |
+| --- | --- |
+| ![Spatial Canvas Dark](./docs/assets/01-spatial-canvas-dark.png) | ![Flow and CDP Portal](./docs/assets/02-flow-and-cdp-portal.png) |
+| **Command Palette (`⌘K`)** | **Mobile Companion Pairing (Ed25519 QR)** |
+| ![Command Palette](./docs/assets/03-command-palette.png) | ![Mobile Companion QR](./docs/assets/04-mobile-companion-qr.png) |
+| **Semantic Bird's-Eye Overview (`< 0.42x`)** | **Satin Light Room (WCAG 4.5:1 AA)** |
+| ![Semantic Zoom Overview](./docs/assets/05-semantic-zoom-overview.png) | ![Satin Light Theme](./docs/assets/06-satin-light-theme.png) |
 
 ---
 

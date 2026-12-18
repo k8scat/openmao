@@ -53,6 +53,7 @@ impl OpenMaoGuiApp {
             .frame(egui::Frame::NONE.fill(canvas_bg))
             .show(root_ui, |ui| {
                 let viewport = ui.max_rect();
+                ui.set_clip_rect(viewport);
                 let bg_resp = ui.interact(
                     viewport,
                     egui::Id::unique("openmao_spatial_canvas_bg"),
@@ -611,40 +612,72 @@ impl OpenMaoGuiApp {
         }
 
         // Render Header Controls inside `hdr_rect`
-        let mut hdr_ui = ui.new_child(
+        let canvas_clip = ui.clip_rect();
+        let wide_hdr = hdr_rect.width() >= 340.0;
+        let right_reserve = match &node.kind {
+            NodeKind::Terminal(_) if wide_hdr => 205.0,
+            NodeKind::Terminal(_) => 112.0,
+            _ => 56.0,
+        };
+        let title_clip = egui::Rect::from_min_max(
+            hdr_rect.min,
+            egui::pos2(
+                (hdr_rect.max.x - right_reserve).max(hdr_rect.min.x + 48.0),
+                hdr_rect.max.y,
+            ),
+        )
+        .intersect(canvas_clip);
+
+        let ink_primary =
+            egui::Color32::from_rgb(c.ink_primary[0], c.ink_primary[1], c.ink_primary[2]);
+
+        let mut title_ui = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(hdr_rect.shrink2(egui::vec2(10.0, 4.0)))
                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
         );
-        hdr_ui.set_clip_rect(hdr_rect);
-        let (dot_rect, _) = hdr_ui.allocate_exact_size(egui::vec2(9.0, 9.0), egui::Sense::hover());
-        hdr_ui.painter().circle_filled(dot_rect.center(), 4.2, accent);
-        hdr_ui.strong(&node.title);
+        title_ui.set_clip_rect(title_clip);
+        let (dot_rect, _) =
+            title_ui.allocate_exact_size(egui::vec2(9.0, 9.0), egui::Sense::hover());
+        title_ui
+            .painter()
+            .circle_filled(dot_rect.center(), 4.2, accent);
+        title_ui.label(egui::RichText::new(&node.title).strong().color(ink_primary));
 
-        hdr_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.small_button("✕").on_hover_text("Remove node").clicked() {
-                mutations.push(CanvasMutation::RemoveNode(node.id.clone()));
-            }
-            if ui
-                .small_button("⛓")
-                .on_hover_text("Connect wire from this node")
-                .clicked()
-            {
-                if let Some(prev) = self.wiring_from_node.take() {
-                    if prev != node.id {
-                        mutations.push(CanvasMutation::AddEdge {
-                            from_id: prev,
-                            to_id: node.id.clone(),
-                        });
-                    }
-                } else {
-                    self.wiring_from_node = Some(node.id.clone());
+        let mut hdr_ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(hdr_rect.shrink2(egui::vec2(8.0, 4.0)))
+                .layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        hdr_ui.set_clip_rect(hdr_rect.intersect(canvas_clip));
+        if hdr_ui
+            .small_button("×")
+            .on_hover_text("Remove node")
+            .clicked()
+        {
+            mutations.push(CanvasMutation::RemoveNode(node.id.clone()));
+        }
+        if hdr_ui
+            .small_button("•")
+            .on_hover_text("Connect wire from this node")
+            .clicked()
+        {
+            if let Some(prev) = self.wiring_from_node.take() {
+                if prev != node.id {
+                    mutations.push(CanvasMutation::AddEdge {
+                        from_id: prev,
+                        to_id: node.id.clone(),
+                    });
                 }
+            } else {
+                self.wiring_from_node = Some(node.id.clone());
             }
-            if let NodeKind::Terminal(ref t) = node.kind {
+        }
+        if let NodeKind::Terminal(ref t) = node.kind {
+            if wide_hdr {
                 let asleep = t.lifecycle == AgentLifecycle::Sleeping;
-                if ui
-                    .small_button(if asleep { "⚡" } else { "😴" })
+                if hdr_ui
+                    .small_button(if asleep { "Wake" } else { "Zz" })
                     .on_hover_text(if asleep { "Wake agent" } else { "Sleep agent" })
                     .clicked()
                 {
@@ -653,36 +686,38 @@ impl OpenMaoGuiApp {
                         !asleep,
                     ));
                 }
-                if ui
-                    .small_button("↻")
-                    .on_hover_text("Start / Restart terminal")
-                    .clicked()
-                {
-                    mutations.push(CanvasMutation::RestartTerminal(node.id.clone()));
-                }
-                if ui
+            }
+            if hdr_ui
+                .small_button("↻")
+                .on_hover_text("Start / Restart terminal")
+                .clicked()
+            {
+                mutations.push(CanvasMutation::RestartTerminal(node.id.clone()));
+            }
+            if wide_hdr
+                && hdr_ui
                     .selectable_label(t.acp_mode, "ACP")
                     .on_hover_text("Toggle ACP trace view")
                     .clicked()
-                {
-                    mutations.push(CanvasMutation::ToggleAcpMode(node.id.clone()));
-                }
-                if ui
-                    .selectable_label(t.chat_mode, "Chat")
-                    .on_hover_text("Toggle 7-colour MAO Chat thread overlay")
-                    .clicked()
-                {
-                    mutations.push(CanvasMutation::ToggleChatMode(node.id.clone()));
-                }
-                if ui
+            {
+                mutations.push(CanvasMutation::ToggleAcpMode(node.id.clone()));
+            }
+            if hdr_ui
+                .selectable_label(t.chat_mode, "Chat")
+                .on_hover_text("Toggle 7-colour MAO Chat thread overlay")
+                .clicked()
+            {
+                mutations.push(CanvasMutation::ToggleChatMode(node.id.clone()));
+            }
+            if wide_hdr
+                && hdr_ui
                     .selectable_label(t.orchestrator, "Orch")
                     .on_hover_text("Grant/revoke Orchestrator permission on this terminal")
                     .clicked()
-                {
-                    mutations.push(CanvasMutation::ToggleOrchestrator(node.id.clone()));
-                }
+            {
+                mutations.push(CanvasMutation::ToggleOrchestrator(node.id.clone()));
             }
-        });
+        }
 
         // Body Content Area
         let body_rect = egui::Rect::from_min_max(
@@ -697,7 +732,7 @@ impl OpenMaoGuiApp {
                 .max_rect(body_rect)
                 .layout(egui::Layout::top_down(egui::Align::Min)),
         );
-        body_ui.set_clip_rect(body_rect);
+        body_ui.set_clip_rect(body_rect.intersect(canvas_clip));
 
         match &node.kind {
             NodeKind::Terminal(t) => {
@@ -1253,10 +1288,18 @@ impl OpenMaoGuiApp {
                             .corner_radius(egui::CornerRadius::same(8))
                             .inner_margin(egui::Margin::same(6))
                             .show(ui, |ui| {
-                                ui.strong(
-                                    run.person_prompt
-                                        .as_deref()
-                                        .unwrap_or("Flow waiting for your choice:"),
+                                ui.label(
+                                    egui::RichText::new(
+                                        run.person_prompt
+                                            .as_deref()
+                                            .unwrap_or("Flow waiting for your choice:"),
+                                    )
+                                    .strong()
+                                    .color(egui::Color32::from_rgb(
+                                        c.ink_primary[0],
+                                        c.ink_primary[1],
+                                        c.ink_primary[2],
+                                    )),
                                 );
                                 ui.horizontal_wrapped(|ui| {
                                     for oc in &run.person_outcomes {
@@ -1473,9 +1516,12 @@ impl OpenMaoGuiApp {
 
         if let Some(ref shot_path) = bp.last_screenshot {
             if let Some(tex) = self.load_file_texture(ctx, node_id, shot_path) {
-                let avail = ui.available_size();
+                let avail = ui.available_size().max(egui::vec2(40.0, 40.0));
                 let img_resp = ui.add(
-                    egui::Image::new((tex.id(), avail)).sense(egui::Sense::click_and_drag()),
+                    egui::Image::from_texture((tex.id(), tex.resolution_vec2()))
+                        .max_size(avail)
+                        .corner_radius(6)
+                        .sense(egui::Sense::click_and_drag()),
                 );
                 let img_rect = img_resp.rect;
 

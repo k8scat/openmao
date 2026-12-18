@@ -1,4 +1,5 @@
 mod cli;
+mod demo_recorder;
 mod gui;
 mod skills;
 
@@ -28,6 +29,18 @@ fn main() {
     if cli_args.first().map(String::as_str) == Some("--headless-bridge") {
         if let Err(e) = run_headless_bridge() {
             eprintln!("openmao headless bridge error: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    if cli_args.first().map(String::as_str) == Some("--record-demo") {
+        let out = cli_args
+            .get(1)
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("dist/demo-capture"));
+        if let Err(e) = demo_recorder::run_demo_recorder(out) {
+            eprintln!("openmao demo recorder error: {e}");
             std::process::exit(1);
         }
         return;

@@ -132,7 +132,7 @@ impl OpenMaoGuiApp {
             c.border_subtle[3],
         );
 
-        let (breadcrumb, open_asks_count, mut zoom) = {
+        let (breadcrumb, open_asks_count, zoom) = {
             let nav = self.hub.state.read().unwrap();
             let ws = nav
                 .workspaces
@@ -172,22 +172,13 @@ impl OpenMaoGuiApp {
                     }
                     ui.add_space(4.0);
                     ui.label(
-                        egui::RichText::new("MAO")
+                        egui::RichText::new("OpenMAO")
                             .strong()
                             .size(15.0)
                             .color(egui::Color32::from_rgb(
                                 c.accent_blue[0],
                                 c.accent_blue[1],
                                 c.accent_blue[2],
-                            )),
-                    );
-                    ui.label(
-                        egui::RichText::new("Pro Unlocked")
-                            .size(10.5)
-                            .color(egui::Color32::from_rgb(
-                                c.semantic_running[0],
-                                c.semantic_running[1],
-                                c.semantic_running[2],
                             )),
                     );
                     ui.separator();
@@ -205,10 +196,10 @@ impl OpenMaoGuiApp {
                     // Tool mode pills
                     for (t, label) in [
                         (CanvasTool::Select, "↖ Select"),
-                        (CanvasTool::Pan, "✋ Pan"),
-                        (CanvasTool::Connect, "⛓ Wire"),
-                        (CanvasTool::DrawStroke, "✏ Draw"),
-                        (CanvasTool::GrabPortal, "✂ Grab"),
+                        (CanvasTool::Pan, "Pan"),
+                        (CanvasTool::Connect, "Wire"),
+                        (CanvasTool::DrawStroke, "Draw"),
+                        (CanvasTool::GrabPortal, "Grab"),
                     ] {
                         if ui.selectable_label(self.tool == t, label).clicked() {
                             self.tool = t;
@@ -424,9 +415,9 @@ impl OpenMaoGuiApp {
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let asks_label = if open_asks_count > 0 {
-                            format!("🔔 Needs You ({open_asks_count})")
+                            format!("Needs You ({open_asks_count})")
                         } else {
-                            "🔔 Rail".to_string()
+                            "Rail".to_string()
                         };
                         if ui
                             .selectable_label(self.show_right_rail, asks_label)
@@ -435,19 +426,19 @@ impl OpenMaoGuiApp {
                         {
                             self.show_right_rail = !self.show_right_rail;
                         }
-                        if ui.button("⚙").on_hover_text("Settings & Theme (⌘,)").clicked() {
+                        if ui.button("Settings").on_hover_text("Settings & Theme (⌘,)").clicked() {
                             self.modal = ActiveModal::Settings;
                         }
-                        if ui.button("📱 Companion").clicked() {
+                        if ui.button("Companion").clicked() {
                             self.modal = ActiveModal::CompanionQr;
                         }
-                        if ui.button("📦 Packs").clicked() {
+                        if ui.button("Packs").clicked() {
                             self.modal = ActiveModal::Packs;
                         }
-                        if ui.button("⏰ Routines").clicked() {
+                        if ui.button("Routines").clicked() {
                             self.modal = ActiveModal::Routines;
                         }
-                        if ui.button("🔑 Agents").clicked() {
+                        if ui.button("Agents").clicked() {
                             self.modal = ActiveModal::AgentAccounts;
                         }
                         if ui.button("⌘K").on_hover_text("Command Palette").clicked() {
@@ -455,15 +446,8 @@ impl OpenMaoGuiApp {
                             self.modal = ActiveModal::CommandPalette;
                         }
                         ui.separator();
-                        if ui
-                            .add(
-                                egui::Slider::new(&mut zoom, 0.18..=2.2)
-                                    .show_value(false)
-                                    .custom_formatter(|n, _| format!("{:.0}%", n * 100.0)),
-                            )
-                            .changed()
-                        {
-                            self.set_active_zoom(zoom);
+                        if ui.small_button("+").on_hover_text("Zoom in (⌘+)").clicked() {
+                            self.set_active_zoom((zoom * 1.18).clamp(0.18, 2.5));
                         }
                         if ui
                             .small_button(format!("{:.0}%", zoom * 100.0))
@@ -471,6 +455,9 @@ impl OpenMaoGuiApp {
                             .clicked()
                         {
                             self.set_active_zoom(1.0);
+                        }
+                        if ui.small_button("−").on_hover_text("Zoom out (⌘-)").clicked() {
+                            self.set_active_zoom((zoom / 1.18).clamp(0.18, 2.5));
                         }
                     });
                 });
@@ -510,7 +497,7 @@ impl OpenMaoGuiApp {
             )
             .show(root_ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("NAVIGATOR").size(11.0).strong().color(
+                    ui.label(egui::RichText::new("TREE").size(11.0).strong().color(
                         egui::Color32::from_rgb(
                             c.ink_tertiary[0],
                             c.ink_tertiary[1],
@@ -518,22 +505,36 @@ impl OpenMaoGuiApp {
                         ),
                     ));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("+ Layer").clicked() {
+                        if ui.small_button("+Layer").clicked() {
                             self.modal = ActiveModal::NewLayer;
                         }
-                        if ui.small_button("+ Canvas").clicked() {
+                        if ui.small_button("+Canvas").clicked() {
                             self.modal = ActiveModal::NewCanvas;
                         }
-                        if ui.small_button("+ WS").on_hover_text("New Workspace").clicked() {
+                        if ui.small_button("+WS").on_hover_text("New Workspace").clicked() {
                             self.modal = ActiveModal::NewWorkspace;
                         }
                     });
                 });
                 ui.add_space(6.0);
 
+                let ink_primary =
+                    egui::Color32::from_rgb(c.ink_primary[0], c.ink_primary[1], c.ink_primary[2]);
+                let ink_sec = egui::Color32::from_rgb(
+                    c.ink_secondary[0],
+                    c.ink_secondary[1],
+                    c.ink_secondary[2],
+                );
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for ws in &nav_snapshot.workspaces {
-                        ui.collapsing(egui::RichText::new(&ws.name).strong().size(13.0), |ui| {
+                        egui::CollapsingHeader::new(
+                            egui::RichText::new(&ws.name)
+                                .strong()
+                                .size(13.0)
+                                .color(ink_primary),
+                        )
+                        .default_open(true)
+                        .show(ui, |ui| {
                             for cv in &ws.canvases {
                                 let is_active_cv = cv.id == nav_snapshot.active_canvas_id;
                                 let folder_tag = cv
@@ -542,9 +543,10 @@ impl OpenMaoGuiApp {
                                     .map(|f| format!("{f} / "))
                                     .unwrap_or_default();
                                 ui.label(
-                                    egui::RichText::new(format!("📁 {folder_tag}{}", cv.name))
-                                        .size(12.5)
-                                        .strong(),
+                                    egui::RichText::new(format!("▸ {folder_tag}{}", cv.name))
+                                        .size(12.0)
+                                        .strong()
+                                        .color(ink_sec),
                                 );
                                 ui.indent(&cv.id, |ui| {
                                     for ly in &cv.layers {
@@ -1410,6 +1412,7 @@ impl OpenMaoGuiApp {
                 egui::Window::new("Mobile Companion Pairing (Ed25519)")
                     .open(&mut open)
                     .collapsible(false)
+                    .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
                     .fixed_size([380.0, 420.0])
                     .show(ctx, |ui| {
                         ui.vertical_centered(|ui| {

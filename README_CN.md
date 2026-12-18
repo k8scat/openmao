@@ -9,6 +9,12 @@
   <a href="./README.md">English</a> · <a href="./README_CN.md">简体中文</a>
 </p>
 
+<p align="center">
+  <img src="./docs/assets/openmao-demo.gif" alt="OpenMAO 空间化多智能体开发工作台实机演示" width="100%" />
+  <br/>
+  <sub>Apple Metal 实机录制：多 Agent 实时 PTY 与 7 色对话 · Flow 审批门禁 · Chrome CDP <code>@e</code> 门户 · <code>⌘K</code> 命令面板 · 语义鸟瞰总览 · Satin 亮色主题（<a href="./docs/assets/openmao-demo.mp4">1080p 高清 MP4 视频</a>）</sub>
+</p>
+
 ---
 
 **OpenMAO** 将各类 AI 编程智能体（`Claude Code`、`Codex`、`OpenCode`、`Grok`、`Antigravity`、`Kimi Code`、`Gemini`、`Aider` 与 `Shell`）、Markdown 协作笔记、确定性 `flow` 流水线、Git Worktree 隔离图层以及浏览器 / 桌面应用 / 移动设备门户（Portal）统一呈现在一块 GPU 加速的无限空间画布上。
@@ -24,6 +30,16 @@
 - **原生 Git Worktree 并行图层（Layers）**：一键创建底层绑定真实 Git Worktree 的并行开发图层（`mao layer create`），支持进度追踪与合并预检（`mao layer merge --dry-run`）。
 - **统一 `@e` 无障碍快照门户与 `✂ Grab` 框选工具**：支持 Headless Chrome CDP、macOS `System Events`（含 10 秒智能体鼠标轨迹叠加）、Android `adb`/`uiautomator` 以及 Xcode iOS Simulator（按需编译注入 UIKit 无障碍快照 dylib）。使用顶部 `✂ Grab` 工具框选门户画面即可自动裁剪截图并提取对应 `@e` 元素注入底部输入框。
 - **完全本地解锁与目录隔离 (`~/.openmao`)**：无限画布、图层、Flow、Routine 定时任务、`.mao-backup` 备份、Team Packs、手机扫码 Companion Web 面板及 SSH 远程 `mao-server` 全部本地开放，状态严格隔离于 `~/.openmao`（可通过 `OPENMAO_HOME` 覆盖），零云端依赖、零遥测。
+
+## 界面实拍
+
+| 无限空间多智能体画布（Satin Dark） | Flow 流水线与 Chrome CDP `@e` 门户 |
+| --- | --- |
+| ![Spatial Canvas Dark](./docs/assets/01-spatial-canvas-dark.png) | ![Flow and CDP Portal](./docs/assets/02-flow-and-cdp-portal.png) |
+| **全局命令面板（`⌘K`）** | **手机端 Companion Ed25519 扫码配对** |
+| ![Command Palette](./docs/assets/03-command-palette.png) | ![Mobile Companion QR](./docs/assets/04-mobile-companion-qr.png) |
+| **语义化鸟瞰架构视图（`< 0.42x`）** | **Satin Light 亮色主题（WCAG 4.5:1 AA）** |
+| ![Semantic Zoom Overview](./docs/assets/05-semantic-zoom-overview.png) | ![Satin Light Theme](./docs/assets/06-satin-light-theme.png) |
 
 ## 快速开始
 

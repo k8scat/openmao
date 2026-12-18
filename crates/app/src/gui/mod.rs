@@ -297,18 +297,31 @@ impl OpenMaoGuiApp {
 
         vis.widgets.noninteractive.bg_fill = rgb(c.surface_card);
         vis.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, rgba(c.border_subtle));
+        vis.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, rgb(c.ink_primary));
         vis.widgets.noninteractive.corner_radius = egui::CornerRadius::same(self.radii.row as u8);
 
         vis.widgets.inactive.bg_fill = rgb(c.well_field);
         vis.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, rgba(c.border_subtle));
+        vis.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, rgb(c.ink_primary));
         vis.widgets.inactive.corner_radius = egui::CornerRadius::same(self.radii.row as u8);
 
         vis.widgets.hovered.bg_fill = rgb(c.surface_node_header);
         vis.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, rgb(c.accent_blue));
+        vis.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, rgb(c.ink_primary));
         vis.widgets.hovered.corner_radius = egui::CornerRadius::same(self.radii.row as u8);
 
+        vis.widgets.open.bg_fill = rgb(c.surface_node_header);
+        vis.widgets.open.fg_stroke = egui::Stroke::new(1.0, rgb(c.ink_primary));
+
         vis.widgets.active.bg_fill = rgb(c.accent_blue);
-        vis.widgets.active.fg_stroke = egui::Stroke::new(1.5, egui::Color32::WHITE);
+        vis.widgets.active.fg_stroke = egui::Stroke::new(
+            1.5,
+            if is_dark {
+                egui::Color32::WHITE
+            } else {
+                rgb(c.ink_primary)
+            },
+        );
         vis.widgets.active.corner_radius = egui::CornerRadius::same(self.radii.row as u8);
 
         vis.selection.bg_fill =

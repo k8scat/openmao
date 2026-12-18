@@ -20,6 +20,17 @@ pub struct BrowserController {
     instances: Mutex<HashMap<String, BrowserInstance>>,
 }
 
+impl Drop for BrowserController {
+    fn drop(&mut self) {
+        if let Ok(mut guard) = self.instances.lock() {
+            for (_, mut inst) in guard.drain() {
+                let _ = inst.child.kill();
+                let _ = inst.child.wait();
+            }
+        }
+    }
+}
+
 impl BrowserController {
     pub fn new() -> Self {
         Self::default()
